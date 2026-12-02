@@ -65,8 +65,8 @@
     "vitest": "catalog:"
   },
   "resolutions": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
-    "vitest": "5.1.1"
+    "vite": "npm:@voidzero-dev/vite-plus-core@0.0.0-commit.c66ad494b0b6772fec79d2c97c0bef90b4c3deb5",
+    "vitest": "5.1.2"
   },
   "packageManager": "yarn@4.19.0"
 }
