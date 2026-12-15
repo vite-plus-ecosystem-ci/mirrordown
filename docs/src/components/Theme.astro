@@ -13,10 +13,13 @@ const { defaultTheme = "system" } = Astro.props as Props;
 
   const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
 
-  const getThemePreference = () => (prefersDark.matches ? "dark" : defaultTheme);
+  const getThemePreference = () =>
+    prefersDark.matches ? "dark" : defaultTheme;
 
   const resolveTheme = (setting) =>
-    setting !== undefined ? setting : (localStorage.getItem(STORAGE_KEY) ?? getThemePreference());
+    setting !== undefined
+      ? setting
+      : (localStorage.getItem(STORAGE_KEY) ?? getThemePreference());
 
   const writeTheme = (theme) => {
     document.documentElement.setAttribute("data-theme", theme);

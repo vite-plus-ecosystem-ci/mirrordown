@@ -21,24 +21,38 @@ const currentPath = pagePath(Astro.request.url);
 const entries = await getCollection("docs");
 
 function slugToLabel(slug: string) {
-  return slug.split("-").map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(" ");
+  return slug
+    .split("-")
+    .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+    .join(" ");
 }
 
 // Build: section → category → items
 // Path format: <section>/<category>/<slug> or <section>/<slug>
 type NavItem = { label: string; href: string; root?: boolean };
 type NavCategory = { title: string; items: NavItem[] };
-type NavSection = { title: string; rootHref?: string; categories: NavCategory[] };
+type NavSection = {
+  title: string;
+  rootHref?: string;
+  categories: NavCategory[];
+};
 
 const sectionMap = new Map<string, NavSection>();
 
 for (const entry of entries.sort((a, b) => a.id.localeCompare(b.id))) {
   const parts = entry.id.split("/");
   const sectionSlug = parts[0]!;
-  const item: NavItem = { label: entry.data.title, href: `/${entry.id}`, root: entry.data.root };
+  const item: NavItem = {
+    label: entry.data.title,
+    href: `/${entry.id}`,
+    root: entry.data.root
+  };
 
   if (!sectionMap.has(sectionSlug)) {
-    sectionMap.set(sectionSlug, { title: slugToLabel(sectionSlug), categories: [] });
+    sectionMap.set(sectionSlug, {
+      title: slugToLabel(sectionSlug),
+      categories: []
+    });
   }
   const section = sectionMap.get(sectionSlug)!;
 
@@ -47,7 +61,9 @@ for (const entry of entries.sort((a, b) => a.id.localeCompare(b.id))) {
   if (parts.length === 3) {
     // <section>/<category>/<slug>
     const categorySlug = parts[1]!;
-    let cat = section.categories.find((c) => c.title === slugToLabel(categorySlug));
+    let cat = section.categories.find(
+      (c) => c.title === slugToLabel(categorySlug)
+    );
     if (!cat) {
       cat = { title: slugToLabel(categorySlug), items: [] };
       section.categories.push(cat);

@@ -12,34 +12,29 @@ const filtered = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 const scopeList = filtered.map((_, i) => `--toc-section-${i}`).join(", ");
 ---
 
-{
-  filtered.length > 0 && (
-    <nav
-      aria-label="On this page"
-      style={`--toc-scope-list: ${scopeList};`}
-      data-toc
-    >
-      <p class="toc-title">On this page</p>
-      <div class="toc-body">
-        <div class="toc-indicator" aria-hidden="true">
-          <svg class="toc-track" focusable="false">
-            <circle class="toc-marker" cx="0" cy="0" r="3.5" />
-          </svg>
-        </div>
-        <ul>
-          {filtered.map((heading, i) => (
-            <li
-              data-depth={heading.depth}
-              style={`--for: --toc-section-${i};`}
-            >
-              <a href={`#${heading.slug}`}>{heading.text}</a>
-            </li>
-          ))}
-        </ul>
+{filtered.length > 0 && (
+  <nav
+    aria-label="On this page"
+    style={`--toc-scope-list: ${scopeList};`}
+    data-toc
+  >
+    <p class="toc-title">On this page</p>
+    <div class="toc-body">
+      <div class="toc-indicator" aria-hidden="true">
+        <svg class="toc-track" focusable="false">
+          <circle class="toc-marker" cx="0" cy="0" r="3.5" />
+        </svg>
       </div>
-    </nav>
-  )
-}
+      <ul>
+        {filtered.map((heading, i) => (
+          <li data-depth={heading.depth} style={`--for: --toc-section-${i};`}>
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+)}
 
 <style>
   nav {
@@ -147,7 +142,8 @@ const scopeList = filtered.map((_, i) => `--toc-section-${i}`).join(", ");
     }
 
     @keyframes toc-active {
-      0%, 99.9% {
+      0%,
+      99.9% {
         color: var(--color-accent);
         font-weight: 500;
       }
@@ -190,7 +186,9 @@ const scopeList = filtered.map((_, i) => `--toc-section-${i}`).join(", ");
     links.forEach((link, i) => {
       const id = link.getAttribute("href")?.slice(1);
       if (!id) return;
-      const heading = contentEl?.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+      const heading = contentEl?.querySelector<HTMLElement>(
+        `#${CSS.escape(id)}`
+      );
       if (!heading) return;
       heading.style.viewTimeline = `--toc-section-${i} block`;
     });
@@ -216,20 +214,24 @@ const scopeList = filtered.map((_, i) => `--toc-section-${i}`).join(", ");
   // Scroll direction: "down" = tail above marker, "up" = tail below marker
   let scrollDir: "down" | "up" = "down";
   let lastScrollY = window.scrollY;
-  window.addEventListener("scroll", () => {
-    const y = window.scrollY;
-    if (y === lastScrollY) return;
-    const newDir = y > lastScrollY ? "down" : "up";
-    lastScrollY = y;
-    if (newDir !== scrollDir) {
-      scrollDir = newDir;
-      // Cross-fade: incoming direction fades in, outgoing fades out
-      if (tailPathDown && tailPathUp) {
-        tailPathDown.style.opacity = scrollDir === "down" ? "1" : "0";
-        tailPathUp.style.opacity   = scrollDir === "up"   ? "1" : "0";
+  window.addEventListener(
+    "scroll",
+    () => {
+      const y = window.scrollY;
+      if (y === lastScrollY) return;
+      const newDir = y > lastScrollY ? "down" : "up";
+      lastScrollY = y;
+      if (newDir !== scrollDir) {
+        scrollDir = newDir;
+        // Cross-fade: incoming direction fades in, outgoing fades out
+        if (tailPathDown && tailPathUp) {
+          tailPathDown.style.opacity = scrollDir === "down" ? "1" : "0";
+          tailPathUp.style.opacity = scrollDir === "up" ? "1" : "0";
+        }
       }
-    }
-  }, { passive: true });
+    },
+    { passive: true }
+  );
 
   let pathLengths: number[] = [];
   let totalLength = 0;
@@ -253,7 +255,7 @@ const scopeList = filtered.map((_, i) => `--toc-section-${i}`).join(", ");
       return {
         x: getX(depth),
         y: rect.top - bodyTop + rect.height / 2,
-        depth,
+        depth
       };
     });
 
@@ -316,7 +318,7 @@ const scopeList = filtered.map((_, i) => `--toc-section-${i}`).join(", ");
       };
 
       tailGradDown = mkGrad("toc-tail-down");
-      tailGradUp   = mkGrad("toc-tail-up");
+      tailGradUp = mkGrad("toc-tail-up");
       defs.append(tailGradDown, tailGradUp);
       svg!.appendChild(defs);
 
@@ -329,7 +331,7 @@ const scopeList = filtered.map((_, i) => `--toc-section-${i}`).join(", ");
       };
 
       tailPathDown = mkPath("toc-tail-down", "toc-tail-down", "1");
-      tailPathUp   = mkPath("toc-tail-up",   "toc-tail-up",   "0");
+      tailPathUp = mkPath("toc-tail-up", "toc-tail-up", "0");
       svg!.append(tailPathDown, tailPathUp);
     }
     tailPathDown!.setAttribute("d", d);
@@ -337,7 +339,10 @@ const scopeList = filtered.map((_, i) => `--toc-section-${i}`).join(", ");
 
     // Tail length = average item spacing * 3, capped to totalLength
     if (items.length > 1) {
-      tailLength = Math.min((totalLength / (items.length - 1)) * 3, totalLength);
+      tailLength = Math.min(
+        (totalLength / (items.length - 1)) * 3,
+        totalLength
+      );
     }
 
     markerEl!.style.offsetPath = `path("${d}")`;
@@ -355,10 +360,17 @@ const scopeList = filtered.map((_, i) => `--toc-section-${i}`).join(", ");
   let rafId = 0;
   let targetMarkerLen = 0;
 
-  function setTailGeometry(grad: SVGLinearGradientElement, path: SVGPathElement, liveLen: number, dir: "down" | "up") {
-    const segStart = dir === "down" ? Math.max(0, liveLen - tailLength) : liveLen;
-    const segEnd   = dir === "down" ? liveLen : Math.min(totalLength, liveLen + tailLength);
-    const tailLen  = segEnd - segStart;
+  function setTailGeometry(
+    grad: SVGLinearGradientElement,
+    path: SVGPathElement,
+    liveLen: number,
+    dir: "down" | "up"
+  ) {
+    const segStart =
+      dir === "down" ? Math.max(0, liveLen - tailLength) : liveLen;
+    const segEnd =
+      dir === "down" ? liveLen : Math.min(totalLength, liveLen + tailLength);
+    const tailLen = segEnd - segStart;
     grad.setAttribute("y1", dir === "down" ? String(segStart) : String(segEnd));
     grad.setAttribute("y2", String(liveLen));
     path.setAttribute("stroke-dasharray", `${tailLen} ${totalLength}`);
@@ -366,14 +378,26 @@ const scopeList = filtered.map((_, i) => `--toc-section-${i}`).join(", ");
   }
 
   function tailRafLoop() {
-    if (!tailGradDown || !tailGradUp || !tailPathDown || !tailPathUp || tailLength === 0 || totalLength === 0) return;
+    if (
+      !tailGradDown ||
+      !tailGradUp ||
+      !tailPathDown ||
+      !tailPathUp ||
+      tailLength === 0 ||
+      totalLength === 0
+    )
+      return;
 
-    const computed = getComputedStyle(markerEl!).getPropertyValue("offset-distance").trim();
+    const computed = getComputedStyle(markerEl!)
+      .getPropertyValue("offset-distance")
+      .trim();
     const pctVal = parseFloat(computed);
-    const liveLen = isNaN(pctVal) ? targetMarkerLen : (pctVal / 100) * totalLength;
+    const liveLen = isNaN(pctVal)
+      ? targetMarkerLen
+      : (pctVal / 100) * totalLength;
 
     setTailGeometry(tailGradDown, tailPathDown, liveLen, "down");
-    setTailGeometry(tailGradUp,   tailPathUp,   liveLen, "up");
+    setTailGeometry(tailGradUp, tailPathUp, liveLen, "up");
 
     if (Math.abs(liveLen - targetMarkerLen) > 0.5) {
       rafId = requestAnimationFrame(tailRafLoop);
@@ -411,36 +435,42 @@ const scopeList = filtered.map((_, i) => `--toc-section-${i}`).join(", ");
 
   const headingTargets = links.map((link) => {
     const id = link.getAttribute("href")?.slice(1);
-    return id ? document.querySelector<HTMLElement>(`#${CSS.escape(id)}`) : null;
+    return id
+      ? document.querySelector<HTMLElement>(`#${CSS.escape(id)}`)
+      : null;
   });
 
   const markerObserver = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
-          const idx = linkIndexByHeadingId.get(entry.target.getAttribute("id") ?? "");
+          const idx = linkIndexByHeadingId.get(
+            entry.target.getAttribute("id") ?? ""
+          );
           if (idx !== undefined) onActiveLink(links[idx]);
         }
       }
     },
-    { rootMargin: "-20% 0% -70% 0%" },
+    { rootMargin: "-20% 0% -70% 0%" }
   );
 
   headingTargets.forEach((el) => el && markerObserver.observe(el));
 
   if (!supportsScrollTimeline) {
     const headingEls = document.querySelectorAll<HTMLElement>(
-      ".markdown-content h2, .markdown-content h3",
+      ".markdown-content h2, .markdown-content h3"
     );
     const activeObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           const id = entry.target.getAttribute("id");
-          const link = nav!.querySelector<HTMLAnchorElement>(`a[href="#${id}"]`);
+          const link = nav!.querySelector<HTMLAnchorElement>(
+            `a[href="#${id}"]`
+          );
           if (link) link.classList.toggle("active", entry.isIntersecting);
         }
       },
-      { rootMargin: "-20% 0% -70% 0%" },
+      { rootMargin: "-20% 0% -70% 0%" }
     );
     headingEls.forEach((el) => activeObserver.observe(el));
   }
@@ -449,7 +479,8 @@ const scopeList = filtered.map((_, i) => `--toc-section-${i}`).join(", ");
 
   function init() {
     buildPath();
-    const initIdx = linkIndexByHeadingId.get(window.location.hash.slice(1)) ?? 0;
+    const initIdx =
+      linkIndexByHeadingId.get(window.location.hash.slice(1)) ?? 0;
     setActiveIndex(initIdx);
     nav!.dataset.tocReady = "";
   }
