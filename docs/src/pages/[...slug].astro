@@ -7,7 +7,7 @@ export async function getStaticPaths() {
   const entries = await getCollection("docs");
   return entries.map((entry) => ({
     params: { slug: entry.id },
-    props: { entry },
+    props: { entry }
   }));
 }
 
